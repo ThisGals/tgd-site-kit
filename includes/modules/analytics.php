@@ -139,10 +139,18 @@ function boot() {
  * Checked before the GA4 tag and the Tag Manager container, on the front end
  * and on admin pages.
  *
+ * With `skip_404` on (0.6.3, off by default), a front-end request that ends
+ * on the not-found template gets no tag: a bot asking for pages that no longer
+ * exist then isn't counted as a visit. Every caller runs on
+ * `wp_enqueue_scripts`, `wp_head` or `wp_body_open`, after the main query, so
+ * `is_404()` is settled. The filter still has the last word.
+ *
  * @return bool
  */
 function should_print() {
-	return (bool) apply_filters( 'tgdsk_analytics_print', true );
+	$not_found = ! is_admin() && is_404() && ! empty( settings()['skip_404'] );
+	$print     = ! $not_found;
+	return (bool) apply_filters( 'tgdsk_analytics_print', $print );
 }
 
 /**
@@ -152,7 +160,7 @@ function should_print() {
  * GTM_POST_VARS and GTM_VISITOR_VARS), `gtm_names` any name changed from
  * the default, and `gtm_custom` fixed name and value pairs.
  *
- * @return array{measurement_id:string, anonymize_ip:bool, allow_google_signals:bool, exclude_roles:string[], track_admin:bool, gtm_container:string, gtm_variables:string[], gtm_names:array<string,string>, gtm_custom:array[]}
+ * @return array{measurement_id:string, anonymize_ip:bool, allow_google_signals:bool, exclude_roles:string[], track_admin:bool, skip_404:bool, gtm_container:string, gtm_variables:string[], gtm_names:array<string,string>, gtm_custom:array[]}
  */
 function settings() {
 	$stored = get_option( OPTION, array() );
@@ -164,6 +172,7 @@ function settings() {
 			'allow_google_signals' => false,
 			'exclude_roles'        => array(),
 			'track_admin'          => false,
+			'skip_404'             => false, // 0.6.3.
 			'gtm_container'        => '',
 			'gtm_variables'        => array(),
 			'gtm_names'            => array(),
@@ -629,6 +638,7 @@ function handle_save() {
 			'allow_google_signals' => ! empty( $_POST['allow_google_signals'] ),
 			'exclude_roles'        => array_values( array_intersect( $roles, array_keys( wp_roles()->get_names() ) ) ),
 			'track_admin'          => ! empty( $_POST['track_admin'] ),
+			'skip_404'             => ! empty( $_POST['skip_404'] ),
 			'gtm_container'        => $cont,
 			'gtm_variables'        => array_values( array_intersect( array_keys( $known ), $vars ) ),
 			'gtm_names'            => $names,
@@ -762,6 +772,11 @@ function render_settings() {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Admin pages', 'tgd-site-kit' ); ?></th>
 				<td><label><input type="checkbox" name="track_admin" value="1"<?php checked( $s['track_admin'] ); ?>> <?php esc_html_e( 'Also tag wp-admin pages (off by default)', 'tgd-site-kit' ); ?></label></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Not-found pages', 'tgd-site-kit' ); ?></th>
+				<td><label><input type="checkbox" name="skip_404" value="1"<?php checked( ! empty( $s['skip_404'] ) ); ?>> <?php esc_html_e( 'Don’t tag pages that return 404', 'tgd-site-kit' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Requests for pages that don’t exist, often bots trying old addresses, then aren’t counted as visits. Applies to the GA4 tag and the Tag Manager container. Switching this on is a measurement change.', 'tgd-site-kit' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="tgdsk-gtm-id"><?php esc_html_e( 'Tag Manager container ID', 'tgd-site-kit' ); ?></label></th>

@@ -146,7 +146,9 @@ embeds (`is_front_end_request()`). Don't add a third; use a hook.
   noscript frame on `wp_body_open`, no role exclusion or preview test, each
   half taken out of a page that already loads the same container (see the
   buffers above). Variable names default to the bare key (`login_status`).
-  `tgdsk_analytics_print` (default true) keeps both tags off a request. Each
+  `tgdsk_analytics_print` (default true) keeps both tags off a request.
+  With `skip_404` on (0.6.3, off by default) it receives false on a front-end
+  request that ends on the 404 template. Each
   conflict notice clears when the page it names next renders clean (0.2.5).
   **The tag check** (`includes/analytics/tag-check.php`, 0.5.0): an async
   Site Health test (`health-check-tgdsk-analytics-tags` through admin-ajax)

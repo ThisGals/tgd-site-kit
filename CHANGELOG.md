@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.3 (2026-12-09)
+
+Analytics can leave not-found pages untagged. A site whose old addresses
+still get requested, by bots or by old links, was counting each of those
+requests as a visit, because the tag printed on the 404 template like any
+other page.
+
+- **"Don't tag pages that return 404"**, a new setting on the Analytics tab,
+  off by default, so no site's numbers change until it is switched on. With
+  it on, a front-end request that ends on the not-found template gets
+  neither the GA4 tag nor the Tag Manager container, and none of the extras
+  that ride on the tag (tap events, the consent default).
+- **The `tgdsk_analytics_print` filter still has the last word**: it now
+  receives false on such a request, and a site can return true to tag it
+  anyway.
+- **Switching it on is a measurement change.** Sessions before that date
+  include those requests and sessions after it don't, so raw session counts
+  across the date aren't comparable. A page cache keeps serving its stored
+  copy of a 404 page with the tag until it is cleared.
+
 ## 0.6.2 (2026-11-13)
 
 Authors whose login is their real name are credited again. Since 0.5.1 a
