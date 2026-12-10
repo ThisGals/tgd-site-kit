@@ -49,6 +49,7 @@ require_once __DIR__ . '/../seo/entities/class-not-found-entity.php';
 require_once __DIR__ . '/../seo/entities/class-author-entity.php';
 require_once __DIR__ . '/../seo/output.php';
 require_once __DIR__ . '/../seo/sitemaps.php';
+require_once __DIR__ . '/../seo/robots-file.php';
 require_once __DIR__ . '/../seo/sitemap-extra.php';
 require_once __DIR__ . '/../seo/fields.php';
 
@@ -162,6 +163,7 @@ function handle_save() {
 
 	$settings['robots']['custom']       = sanitize_robots_txt( $post['robots_custom'] ?? '' );
 	$settings['robots']['sitemap_line'] = ! empty( $post['robots_sitemap_line'] );
+	$settings['robots']['file']         = ! empty( $post['robots_file'] );
 	if ( \TGD_Site_Kit\Woo\active() ) {
 		$settings['robots']['woocommerce'] = ! empty( $post['robots_woocommerce'] );
 	}
@@ -178,6 +180,7 @@ function handle_save() {
 		}
 	}
 	save_settings( $settings );
+	sync_robots_file_now();
 	wp_safe_redirect( \TGD_Site_Kit\settings_url( 'seo_saved', 'seo' ) );
 	exit;
 }
@@ -343,12 +346,15 @@ function render_settings() {
 				<th scope="row"><label for="tgdsk-robots"><?php esc_html_e( 'Contents', 'tgd-site-kit' ); ?></label></th>
 				<td>
 					<textarea id="tgdsk-robots" name="robots_custom" class="large-text code" rows="5"><?php echo esc_textarea( $s['robots']['custom'] ); ?></textarea>
-					<p class="description"><?php esc_html_e( 'Empty serves WordPress’s default. Ignored while the site discourages search engines, and when a robots.txt file exists on disk.', 'tgd-site-kit' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Empty serves WordPress’s default. Ignored while the site discourages search engines, and when a robots.txt file the kit didn’t write is in the site’s folder.', 'tgd-site-kit' ); ?></p>
 					<label><input type="checkbox" name="robots_sitemap_line" value="1"<?php checked( $s['robots']['sitemap_line'] ); ?>> <?php esc_html_e( 'Add a Sitemap: line pointing at /wp-sitemap.xml', 'tgd-site-kit' ); ?></label>
 					<?php if ( \TGD_Site_Kit\Woo\active() ) : ?>
 						<br><label><input type="checkbox" name="robots_woocommerce" value="1"<?php checked( ! empty( $s['robots']['woocommerce'] ) ); ?>> <?php esc_html_e( 'Keep crawlers out of the cart, checkout and account pages and add-to-cart links', 'tgd-site-kit' ); ?></label>
 						<span class="description"><?php echo esc_html( implode( '  ', \TGD_Site_Kit\Woo\robots_lines() ) ); ?></span>
 					<?php endif; ?>
+					<br><label><input type="checkbox" name="robots_file" value="1"<?php checked( ! empty( $s['robots']['file'] ) ); ?>> <?php esc_html_e( 'Also write it as a robots.txt file in the site’s folder', 'tgd-site-kit' ); ?></label>
+					<p class="description"><?php esc_html_e( 'For hosts that answer /robots.txt themselves, with a generic file, whenever the site’s folder has none. The file holds exactly what WordPress serves and is rewritten when it changes; switching this off removes it.', 'tgd-site-kit' ); ?></p>
+					<?php render_robots_file_status(); ?>
 				</td>
 			</tr>
 		</table>

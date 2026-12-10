@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 (2026-12-10)
+
+robots.txt can be written as a file. Some hosts answer `/robots.txt`
+themselves, with a generic file, whenever the site's folder has no
+`robots.txt`, so WordPress never sees the request and neither its default nor
+the SEO tab's text is served.
+
+- **"Also write it as a robots.txt file in the site's folder"**, a new
+  setting under robots.txt on the SEO tab, off by default. With it on, the
+  kit writes exactly what WordPress would serve (the box's text, the Sitemap
+  line, the WooCommerce lines, other plugins' additions) to `robots.txt`,
+  under a first line saying where to change it, and keeps it current when any
+  of those change.
+- **Checked after each write**: the tab says whether `/robots.txt` now serves
+  the file, and the TGD Connect status route reports it as
+  `kit.health.robots_file`.
+- **Only the kit's own file.** A `robots.txt` the kit didn't write is never
+  changed or removed; the tab says one is there. Switching the setting or the
+  SEO module off, deactivating and uninstalling remove the kit's file.
+- **Fixed:** on newer WordPress, which passes whether the site is public as
+  true or false rather than text, a site set to discourage search engines
+  still served the box's text instead of WordPress's own.
+
 ## 0.6.3 (2026-12-09)
 
 Analytics can leave not-found pages untagged. A site whose old addresses

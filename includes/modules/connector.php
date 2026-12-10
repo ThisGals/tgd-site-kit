@@ -154,6 +154,11 @@ function rest_status() {
  *   `wordpress` otherwise, `off`), whether the block is in .htaccess, why it
  *   couldn't be written (`reason`), and the last loopback check. Also
  *   answered while the module is off if a block is still in the file.
+ * - `robots_file` (0.7.0): with the SEO tab's "also write it as a file" on,
+ *   or the kit's file still in the folder: whether it is there (`present`),
+ *   why it couldn't be written (`reason`: `multisite`, `foreign_file`,
+ *   `not_writable`), when it was written, and whether /robots.txt served it
+ *   at the last check (`check`: `ok`, `different`, `failed`).
  * - `errors`: problems a module has recorded and still shows on its tab.
  *
  * A module that is off answers null.
@@ -170,6 +175,7 @@ function kit_health() {
 		'not_found'           => null,
 		'analytics_tag_check' => null,
 		'security_headers'    => null,
+		'robots_file'         => null,
 		'errors'              => array(),
 	);
 	if ( $on( 'indexnow' ) ) {
@@ -249,6 +255,24 @@ function kit_health() {
 				'module'  => 'security',
 				'time'    => $summary['checked_at'],
 				'message' => $summary['message'],
+			);
+		}
+	}
+	$robots = \TGD_Site_Kit\SEO\robots_file_state();
+	if ( $robots['wanted'] || $robots['present'] ) {
+		$check              = $robots['check'];
+		$out['robots_file'] = array(
+			'present'    => (bool) $robots['present'],
+			'reason'     => '' === $robots['reason'] ? null : $robots['reason'],
+			'written_at' => $robots['written'] ? gmdate( 'c', (int) $robots['written'] ) : null,
+			'check'      => $check ? $check['result'] : null,
+			'checked_at' => $check ? gmdate( 'c', (int) $check['time'] ) : null,
+		);
+		if ( '' !== $robots['error'] || ( $check && 'ok' !== $check['result'] ) ) {
+			$errors[] = array(
+				'module'  => 'seo',
+				'time'    => gmdate( 'c', $check ? (int) $check['time'] : time() ),
+				'message' => '' !== $robots['error'] ? $robots['error'] : 'The kit wrote robots.txt, but /robots.txt answered with something else at the last check.',
 			);
 		}
 	}

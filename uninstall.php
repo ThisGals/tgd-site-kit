@@ -31,11 +31,19 @@ if ( ! is_multisite() ) {
 	}
 }
 
+// The kit's robots.txt file (0.7.0), only when its first line says the kit wrote it.
+if ( ! is_multisite() ) {
+	$tgdsk_robots = get_home_path() . 'robots.txt';
+	if ( file_exists( $tgdsk_robots ) && str_starts_with( ltrim( (string) file_get_contents( $tgdsk_robots ), "\xEF\xBB\xBF" ), '# Written by TGD Site Kit from Settings > TGD Site Kit > SEO.' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
+		wp_delete_file( $tgdsk_robots );
+	}
+}
+
 // The import options are gone since 0.5.0 but may still be on a site that never ran the upgrade.
-foreach ( array( 'tgdsk_modules', 'tgdsk_version', 'tgdsk_analytics', 'tgdsk_analytics_tag_check', 'tgdsk_seo', 'tgdsk_seo_imported', 'tgdsk_seo_import_report', 'tgdsk_schema', 'tgdsk_schema_imported', 'tgdsk_redirects', 'tgdsk_redirects_skipped', 'tgdsk_not_found', 'tgdsk_breadcrumbs', 'tgdsk_db', 'tgdsk_indexnow', 'tgdsk_indexnow_log', 'tgdsk_security', 'tgdsk_security_server', 'tgdsk_security_htaccess_backup' ) as $tgdsk_option ) {
+foreach ( array( 'tgdsk_modules', 'tgdsk_version', 'tgdsk_analytics', 'tgdsk_analytics_tag_check', 'tgdsk_seo', 'tgdsk_seo_imported', 'tgdsk_seo_import_report', 'tgdsk_schema', 'tgdsk_schema_imported', 'tgdsk_redirects', 'tgdsk_redirects_skipped', 'tgdsk_not_found', 'tgdsk_breadcrumbs', 'tgdsk_db', 'tgdsk_indexnow', 'tgdsk_indexnow_log', 'tgdsk_security', 'tgdsk_security_server', 'tgdsk_security_htaccess_backup', 'tgdsk_seo_robots_file' ) as $tgdsk_option ) {
 	delete_option( $tgdsk_option );
 }
-foreach ( array( 'tgdsk_analytics_conflict', 'tgdsk_analytics_gtm_conflict', 'tgdsk_seo_dry_run', 'tgdsk_schema_conflict', 'tgdsk_schema_import_report', 'tgdsk_redirects_import_report', 'tgdsk_not_found_pruned' ) as $tgdsk_transient ) {
+foreach ( array( 'tgdsk_analytics_conflict', 'tgdsk_analytics_gtm_conflict', 'tgdsk_seo_dry_run', 'tgdsk_schema_conflict', 'tgdsk_schema_import_report', 'tgdsk_redirects_import_report', 'tgdsk_not_found_pruned', 'tgdsk_seo_robots_file_recheck' ) as $tgdsk_transient ) {
 	delete_transient( $tgdsk_transient );
 }
 

@@ -241,12 +241,12 @@ function filter_sitemap_terms_query( $args, $taxonomy ) {
 /**
  * Serve the stored robots.txt, with core's sitemap line when asked for.
  *
- * @param string $output Core's robots.txt so far.
- * @param string $is_public `blog_public`, as a string.
+ * @param string      $output Core's robots.txt so far.
+ * @param bool|string $is_public Whether the site is public: `blog_public` as a string, or a bool in newer WordPress.
  * @return string
  */
 function filter_robots_txt( $output, $is_public ) {
-	if ( '0' === (string) $is_public ) {
+	if ( ! $is_public || '0' === (string) $is_public ) {
 		return $output;
 	}
 	$robots = settings()['robots'];

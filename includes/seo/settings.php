@@ -106,6 +106,8 @@ function default_settings() {
 			// With WooCommerce active: disallow the cart, checkout, account
 			// pages and add-to-cart URLs.
 			'woocommerce'  => true,
+			// 0.7.0: also write it to robots.txt in the site's folder, for hosts that answer /robots.txt themselves.
+			'file'         => false,
 		),
 	);
 }

@@ -158,7 +158,17 @@ embeds (`is_front_end_request()`). Don't add a third; use a hook.
   `tgdsk_analytics_tag_check`.
 - `seo`: head output (title, description, canonical, robots, Open Graph,
   Twitter) from per-object values and site defaults, core sitemaps with the
-  common sitemap addresses redirected, robots.txt. The `onpage` settings'
+  common sitemap addresses redirected, robots.txt. **robots.txt as a file
+  (0.7.0, `includes/seo/robots-file.php`, setting `robots.file`, off by
+  default):** some hosts answer `/robots.txt` with a generic file of their own
+  whenever the site's folder has none, before WordPress sees the request.
+  With the setting on, core's `do_robots()` output (so every `robots_txt`
+  filter, the kit's included) is written to `robots.txt` in the folder under
+  the kit's first comment line, rewritten when the SEO settings, module list,
+  `blog_public`, `home` or `siteurl` change, rechecked at most hourly on admin
+  pages, then fetched once to see it's served. A file without the kit's line
+  is never changed or removed. Deactivation and uninstall remove the kit's
+  file. The `onpage` settings'
   key names and `%%macro%%` language are stored data on every site; never
   rename them. Posts left out one by one are in `sitemap.exclude_post_ids`,
   listed on the SEO tab (own form, `handle_sitemap_posts_save()`, removes
