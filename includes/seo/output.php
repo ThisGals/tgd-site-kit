@@ -6,7 +6,8 @@
  * older themes) at 100; canonical, description and verification tags on
  * `wp_head` at 10 with core's own canonical removed; robots through core's
  * `wp_robots` filter, so there is still exactly one robots tag; Open Graph then
- * Twitter on `wp_head` at 50.
+ * Twitter on `wp_head` at 50. Avada 7.17.2+ is told an SEO plugin is active
+ * (`awb_active_seo_plugin`), so it prints no canonical or noindex of its own.
  *
  * Every tag comes out of head_tags(), whether it is being printed for real or
  * shown in the preview, so the preview cannot disagree with the real thing.
@@ -35,6 +36,25 @@ function add_output_hooks() {
 	if ( ! empty( settings()['general']['suppress-generator'] ) ) {
 		remove_action( 'wp_head', 'wp_generator' );
 	}
+	add_filter( 'awb_active_seo_plugin', __NAMESPACE__ . '\\filter_avada_seo_plugin' );
+}
+
+/**
+ * Tells Avada (7.17.2 and later) that an SEO plugin is active, so it leaves
+ * the head to this module.
+ *
+ * Avada prints its own canonical on the blog, archives and the front page,
+ * uses its Page Options canonical on single pages, and adds noindex to the
+ * pages its "Keep Out Of Search Results" option names (empty archives and
+ * attachment pages by default), each only while it knows of no SEO plugin.
+ * Its filter is the switch it offers for that. A name it already found is
+ * kept.
+ *
+ * @param string $active The SEO plugin Avada found, '' for none.
+ * @return string
+ */
+function filter_avada_seo_plugin( $active ) {
+	return '' !== (string) $active ? $active : 'TGD Site Kit';
 }
 
 /**

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.1 (2026-12-11)
+
+Avada 7.17.2 prints a canonical of its own on the blog, archives and the
+front page whenever it knows of no SEO plugin, so with the SEO module on
+those pages carried two canonical links.
+
+- **Avada is told the kit is the SEO plugin** while the SEO module is on,
+  through the filter Avada offers for that (`awb_active_seo_plugin`). Avada
+  then prints no canonical of its own, and its new "Keep Out Of Search
+  Results" option (noindex on empty archives and attachment pages, on by
+  default) and Page Options canonical field stand aside too, as before
+  7.17.2. The kit's own canonical and robots tags are unchanged.
+- Nothing changes on a site without Avada, with an older Avada, or with the
+  SEO module off.
+
 ## 0.7.0 (2026-12-10)
 
 robots.txt can be written as a file. Some hosts answer `/robots.txt`

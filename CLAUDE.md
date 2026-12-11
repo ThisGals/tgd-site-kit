@@ -179,6 +179,11 @@ embeds (`is_front_end_request()`). Don't add a third; use a hook.
   visitor, and for an application-password REST request, whose user is only
   known after `init`). The sitemap uses `has_admin_screen()`: `show_ui` or the
   value noted just before the role manager by `note_registered_ui()` (0.4.4).
+  **Avada 7.17.2+** prints its own canonical on non-singular pages, uses its
+  Page Options canonical, and adds noindex (`seo_noindex_pages`, empty
+  archives and attachments by default) unless it knows of an SEO plugin; the
+  module answers `awb_active_seo_plugin` with the kit's name (0.7.1), keeping
+  a name Avada already found.
   Template text must not go through
   `sanitize_text_field()` (it deletes `%ca` from `%%category%%`); use
   `sanitize_template()`.
